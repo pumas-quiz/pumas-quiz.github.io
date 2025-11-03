@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pumas Azul y Oro 🦁</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #002F6C, #FDB913);
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    text-align: center;
+    padding: 30px;
+  }
+  h1 {
+    font-size: 3em;
+    margin-bottom: 10px;
+    color: #FDB913;
+    text-shadow: 0 0 15px #000;
+  }
+  h2, h3 {
+    color: #fff;
+  }
+  button {
+    background: #FDB913;
+    color: #002F6C;
+    border: none;
+    padding: 15px 25px;
+    margin: 10px;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: 0.3s;
+  }
+  button:hover {
+    background: #ffcf3a;
+    transform: scale(1.05);
+  }
+  .hidden { display: none; }
+  .option {
+    background: #FFD85E;
+    color: #002F6C;
+    border-radius: 8px;
+    margin: 10px auto;
+    width: 80%;
+    padding: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .option:hover {
+    background: #FFEC99;
+  }
+  .correct { background: #00c853 !important; color: #fff !important; }
+  .incorrect { background: #d50000 !important; color: #fff !important; }
+  #grid div {
+    font-size: 2em;
+    background: #FDB913;
+    color: #002F6C;
+    padding: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+  <h1>💙 Pumas Azul y Oro 💛</h1>
+  <h2>Orgullo Universitario</h2>
+  <button onclick="startGame()">Entrar</button>
+</div>
+
+<div id="main" class="hidden">
+  <h2>Selecciona un juego</h2>
+  <p>Demuestra cuánto sabes de los Pumas 🦁</p>
+  <button onclick="showGame('trivia')">🎯 Trivia Pumas</button>
+  <button onclick="showGame('vf')">✅ Verdadero o Falso</button>
+  <button onclick="showGame('jugador')">⚽ Adivina al Jugador</button>
+  <button onclick="showGame('historia')">📘 Historia Puma</button>
+  <button onclick="showGame('memoria')">🧠 Memoria</button>
+  <button id="backBtn" class="hidden" onclick="backToMenu()">⬅ Volver</button>
+  <div id="game"></div>
+</div>
+
+<script>
+const main = document.getElementById("main");
+const startScreen = document.getElementById("startScreen");
+const gameSection = document.getElementById("game");
+const backBtn = document.getElementById("backBtn");
+
+// --- Inicio ---
+function startGame() {
+  startScreen.classList.add("hidden");
+  main.classList.remove("hidden");
+}
+
+// --- Navegación ---
+function showGame(type) {
+  main.querySelector("h2").classList.add("hidden");
+  main.querySelector("p").classList.add("hidden");
+  main.querySelectorAll("button:not(#backBtn)").forEach(b => b.classList.add("hidden"));
+  backBtn.classList.remove("hidden");
+  gameSection.classList.remove("hidden");
+
+  if (type === 'trivia') startTrivia();
+  if (type === 'vf') startVF();
+  if (type === 'jugador') startJugador();
+  if (type === 'historia') startHistoria();
+  if (type === 'memoria') startMemoria();
+}
+
+function backToMenu() {
+  gameSection.innerHTML = "";
+  backBtn.classList.add("hidden");
+  main.querySelector("h2").classList.remove("hidden");
+  main.querySelector("p").classList.remove("hidden");
+  main.querySelectorAll("button:not(#backBtn)").forEach(b => b.classList.remove("hidden"));
+}
+
+// --- TRIVIA ---
+function startTrivia() {
+  const preguntas = [
+    { q:"Primer título de liga conseguido por Pumas en qué década?", options:["1960s","1970s","1980s"], correct:1 },
+    { q:"¿Cuántos campeonatos de liga tiene Pumas hasta 2024?", options:["5","7","8"], correct:1 },
+    { q:"¿Quién dirigió al equipo cuando lograron el bicampeonato en 2004?", options:["Ricardo Ferretti","Hugo Sánchez","Memo Vázquez"], correct:1 },
+    { q:"¿Qué universidad representa oficialmente el Club Universidad Nacional?", options:["UNAM","IPN","UAM"], correct:0 },
+    { q:"¿En qué estadio juega Pumas?", options:["Estadio Azteca","Estadio Olímpico Universitario","La Corregidora"], correct:1 },
+    { q:"¿Contra qué equipo perdió Pumas la final de Apertura 2015?", options:["América","Tigres UANL","Santos Laguna"], correct:1 },
+  ];
+  let i = 0;
+  loadQ();
+  function loadQ() {
+    const p = preguntas[i];
+    gameSection.innerHTML = `<div class="question">${p.q}</div>`+
+      p.options.map((opt, idx)=>`<div class="option" onclick="selectOpt(this,${idx},${p.correct})">${opt}</div>`).join('');
+  }
+  window.selectOpt = (el, chosen, correct) => {
+    document.querySelectorAll(".option").forEach(o=>o.onclick=null);
+    el.classList.add(chosen===correct?"correct":"incorrect");
+    setTimeout(()=>{
+      i++; if(i<preguntas.length) loadQ();
+      else gameSection.innerHTML="<h3>🏆 ¡Terminaste la Trivia Puma!</h3>";
+    },1000);
+  };
+}
+
+// --- VERDADERO O FALSO ---
+function startVF() {
+  const preguntas = [
+    { q:"Pumas fue fundado en 1954.", correct:true },
+    { q:"El estadio de CU tiene capacidad menor a 20 000 personas.", correct:false },
+    { q:"El uniforme original era blanco con azul.", correct:false },
+    { q:"Pumas eliminó al Real Madrid en el Trofeo Santiago Bernabéu 2004.", correct:true },
+    { q:"El escudo actual se introdujo en los años 70.", correct:true },
+  ];
+  let i = 0;
+  load();
+  function load(){
+    const p=preguntas[i];
+    gameSection.innerHTML=`<div class="question">${p.q}</div>`+
+      `<button onclick="vfAnswer(true)">Verdadero</button>`+
+      `<button onclick="vfAnswer(false)">Falso</button>`;
+  }
+  window.vfAnswer=(ans)=>{
+    const msg=ans===preguntas[i].correct?"✅ ¡Correcto!":"❌ Incorrecto";
+    gameSection.innerHTML+=`<p>${msg}</p>`;
+    i++;
+    setTimeout(()=>{
+      if(i<preguntas.length) load();
+      else gameSection.innerHTML="<h3>🏁 ¡Terminaste el Verdadero o Falso!</h3>";
+    },900);
+  };
+}
+
+// --- ADIVINA EL JUGADOR ---
+function startJugador(){
+  const jugadores=[
+    { hint:"Máximo goleador histórico.", ans:"Cabinho" },
+    { hint:"Capitán paraguayo y líder en defensa.", ans:"Darío Verón" },
+    { hint:"Delantero argentino goleador en 2023.", ans:"Juan Dinenno" },
+    { hint:"Portero apodado 'Pikolín'.", ans:"Alejandro Palacios" },
+    { hint:"Canterano, lateral izquierdo campeón en 2011.", ans:"Efraín Velarde" },
+  ];
+  let i=0;
+  load();
+  function load(){
+    const j=jugadores[i];
+    gameSection.innerHTML=`<div class="question">${j.hint}</div>`+
+      `<input id="ans" type="text" placeholder="Escribe su nombre o apellido" style="padding:10px;width:80%;border-radius:8px;border:none;">`+
+      `<button onclick="checkJugador('${j.ans}')">Responder</button>`;
+  }
+  window.checkJugador=(ans)=>{
+    const val=document.getElementById("ans").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const cor=ans.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    if(val.includes(cor) || cor.includes(val)){
+      gameSection.innerHTML="<p>✅ ¡Correcto!</p>";
+    }else{
+      gameSection.innerHTML=`<p>❌ Incorrecto. Era ${ans}.</p>`;
+    }
+    i++;
+    setTimeout(()=>{
+      if(i<jugadores.length) load();
+      else gameSection.innerHTML="<h3>🎉 ¡Terminaste Adivina al Jugador!</h3>";
+    },1200);
+  }
+}
+
+// --- HISTORIA ---
+function startHistoria(){
+  const preguntas=[
+    {q:"¿En qué año Pumas debutó en Primera División?",options:["1962","1964","1959"],correct:0},
+    {q:"¿Qué rival venció Pumas para su primer título?",options:["América","Leones Negros","Tigres"],correct:1},
+    {q:"¿Cuántos bicampeonatos ha logrado Pumas?",options:["1","2","3"],correct:0},
+  ];
+  let i=0;
+  loadH();
+  function loadH(){
+    const p=preguntas[i];
+    gameSection.innerHTML=`<div class="question">${p.q}</div>`+
+      p.options.map((opt,idx)=>`<div class="option" onclick="selHist(this,${idx},${p.correct})">${opt}</div>`).join('');
+  }
+  window.selHist=(el,chosen,correct)=>{
+    document.querySelectorAll(".option").forEach(o=>o.onclick=null);
+    el.classList.add(chosen===correct?"correct":"incorrect");
+    setTimeout(()=>{
+      i++;
+      if(i<preguntas.length) loadH();
+      else gameSection.innerHTML="<h3>📘 ¡Terminaste Historia Puma!</h3>";
+    },1000);
+  }
+}
+
+// --- MEMORIA ---
+function startMemoria(){
+  const items=['🦁','⚽','💙','💛','🐾','🎯'];
+  let cards=[...items,...items].sort(()=>0.5-Math.random());
+  let selected=[],matched=[];
+  gameSection.innerHTML=`<div id="grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center;"></div>`;
+  const grid=document.getElementById("grid");
+  cards.forEach((c,i)=>{
+    const card=document.createElement("div");
+    card.textContent="❓";
+    card.onclick=()=>flip(card,c,i);
+    grid.appendChild(card);
+  });
+  function flip(card,c,i){
+    if(selected.length<2 && !selected.includes(i) && !matched.includes(i)){
+      card.textContent=c;
+      selected.push(i);
+      if(selected.length===2){
+        const [i1,i2]=selected;
+        if(cards[i1]===cards[i2]){
+          matched.push(i1,i2);
+          selected=[];
+          if(matched.length===cards.length){
+            setTimeout(()=>gameSection.innerHTML="<h3>🏆 ¡Completaste Memoria Puma!</h3>",500);
+          }
+        }else{
+          setTimeout(()=>{
+            document.querySelectorAll("#grid div")[i1].textContent="❓";
+            document.querySelectorAll("#grid div")[i2].textContent="❓";
+            selected=[];
+          },800);
+        }
+      }
+    }
+  }
+}
+</script>
+</body>
+</html>
